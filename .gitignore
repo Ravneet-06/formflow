@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.neon
 
 # SQLite databases & local backups
 *.db
@@ -34,3 +35,4 @@ tsconfig.tsbuildinfo
 Thumbs.db
 .vscode/
 .idea/
+.neon
