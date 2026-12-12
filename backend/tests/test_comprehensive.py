@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.database import create_db_engine, get_db
+from app.database import create_db_engine, get_db, normalize_database_url
 from app.main import create_app
 from app.migrations import DEFAULT_DEMO_PASSWORD, DEFAULT_USER_ID, run_safe_migrations
 from app.seed import seed_database
@@ -288,3 +288,16 @@ def test_template_independence_and_privacy(env):
     assert client.get("/api/forms/does-not-exist").status_code == 404
     assert client.get("/api/forms/does-not-exist/responses").status_code == 404
     assert client.post("/api/templates/does-not-exist/use").status_code == 404
+
+
+def test_postgresql_url_normalization_and_engine_config():
+    assert (
+        normalize_database_url("postgres://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require")
+        == "postgresql://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require"
+    )
+    assert normalize_database_url("sqlite:///./typeform.db") == "sqlite:///./typeform.db"
+
+    pg_engine = create_db_engine("postgres://user:pass@ep-demo.aws.neon.tech/neondb")
+    assert pg_engine.dialect.name == "postgresql"
+    assert pg_engine.pool._pre_ping is True
+    pg_engine.dispose()

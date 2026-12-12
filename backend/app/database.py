@@ -9,12 +9,37 @@ class Base(DeclarativeBase):
     pass
 
 
-def create_db_engine(database_url: str | None = None):
-    url = database_url or get_settings().database_url
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    db_engine = create_engine(url, connect_args=connect_args, future=True)
+def normalize_database_url(url: str) -> str:
+    """Normalize legacy postgres:// URLs to SQLAlchemy 2.0 compatible postgresql://."""
+    cleaned = url.strip()
+    if cleaned.startswith("postgres://"):
+        return "postgresql://" + cleaned[len("postgres://") :]
+    return cleaned
 
-    if url.startswith("sqlite"):
+
+def create_db_engine(database_url: str | None = None):
+    url = normalize_database_url(database_url or get_settings().database_url)
+    is_sqlite = url.startswith("sqlite")
+
+    connect_args: dict[str, object] = {}
+    engine_kwargs: dict[str, object] = {"future": True}
+
+    if is_sqlite:
+        connect_args["check_same_thread"] = False
+    else:
+        # Neon / managed PostgreSQL: keep connections healthy across serverless scale-to-zero
+        engine_kwargs["pool_pre_ping"] = True
+        engine_kwargs["pool_recycle"] = 300
+        if (
+            "sslmode=" not in url
+            and "localhost" not in url
+            and "127.0.0.1" not in url
+        ):
+            connect_args["sslmode"] = "require"
+
+    db_engine = create_engine(url, connect_args=connect_args, **engine_kwargs)
+
+    if is_sqlite:
         @event.listens_for(db_engine, "connect")
         def set_sqlite_pragma(dbapi_connection, _connection_record):
             cursor = dbapi_connection.cursor()

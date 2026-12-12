@@ -1,4 +1,4 @@
-﻿from sqlalchemy import Engine, select, text
+﻿from sqlalchemy import Engine, inspect, select, text
 from sqlalchemy.orm import Session
 
 from app.database import Base
@@ -16,15 +16,15 @@ TEMPLATE_TITLES = {
 
 
 def _get_table_columns(engine: Engine, table_name: str) -> set[str]:
-    with engine.connect() as conn:
-        rows = conn.execute(text(f"PRAGMA table_info({table_name})")).fetchall()
-        return {row[1] for row in rows}
+    inspector = inspect(engine)
+    return {col["name"] for col in inspector.get_columns(table_name)}
 
 
 def run_safe_migrations(engine: Engine, db: Session) -> None:
     """Apply backward-compatible schema migrations and preserve all existing records."""
     Base.metadata.create_all(bind=engine)
 
+    bool_default = "0" if engine.dialect.name == "sqlite" else "false"
     form_cols = _get_table_columns(engine, "forms")
     with engine.begin() as conn:
         if "owner_id" not in form_cols:
@@ -35,7 +35,9 @@ def run_safe_migrations(engine: Engine, db: Session) -> None:
             )
         if "is_template" not in form_cols:
             conn.execute(
-                text("ALTER TABLE forms ADD COLUMN is_template BOOLEAN NOT NULL DEFAULT 0")
+                text(
+                    f"ALTER TABLE forms ADD COLUMN is_template BOOLEAN NOT NULL DEFAULT {bool_default}"
+                )
             )
 
         question_cols = _get_table_columns(engine, "questions")

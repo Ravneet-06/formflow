@@ -178,12 +178,12 @@ Open `http://localhost:3000` in your browser.
 ## Environment Variables
 
 ### Backend (`backend/.env`)
-- `DATABASE_URL` — SQLAlchemy database URL (default: `sqlite:///./typeform.db`)
+- `DATABASE_URL` — SQLAlchemy database URL. Uses local SQLite by default (`sqlite:///./typeform.db`), and supports PostgreSQL/Neon in production (`postgresql://user:password@ep-xxx.region.aws.neon.tech/neondb?sslmode=require`).
 - `CORS_ORIGINS` — Comma-separated allowed frontend origins (default: `http://localhost:3000,http://127.0.0.1:3000`)
-- `AUTO_SEED` — Set to `true` to seed sample forms when the database is empty (default: `true`)
+- `AUTO_SEED` — Set to `true` to seed sample templates when no templates exist (default: `true`)
 
 ### Frontend (`frontend/.env.local`)
-- `NEXT_PUBLIC_API_URL` — Base URL of the FastAPI backend (default: `http://localhost:8000`)
+- `NEXT_PUBLIC_API_URL` — Base URL of the FastAPI backend (default: `http://127.0.0.1:8000`)
 
 ---
 
@@ -205,15 +205,21 @@ npm run build
 
 ---
 
-## Deployment Instructions
+## Deployment Instructions (Free Tier: Neon + Render + Vercel)
 
-### Backend (Render)
+### 1. Database (Neon PostgreSQL — Free Tier)
+1. Create a free project in [Neon](https://neon.tech).
+2. Copy the PostgreSQL connection string (`postgresql://USER:PASSWORD@ep-xxx.region.aws.neon.tech/neondb?sslmode=require`).
+
+### 2. Backend (Render — Free Tier)
 1. Push this repository to GitHub.
-2. In Render, create a **Blueprint** or **Web Service** pointing to `backend/` (uses `backend/render.yaml`).
-3. The `render.yaml` mounts a persistent disk at `/data` and sets `DATABASE_URL=sqlite:////data/typeform.db` so SQLite data survives restarts and redeploys.
-4. Set `CORS_ORIGINS` to your deployed Vercel frontend URL (e.g., `https://your-app.vercel.app`).
+2. In Render, create a **Web Service** (or Blueprint) pointing to `backend/` (uses `backend/render.yaml` on `plan: free`).
+3. Set these Environment Variables in Render:
+   - `DATABASE_URL`: Your Neon PostgreSQL connection string (with `?sslmode=require`).
+   - `AUTO_SEED`: `true` (automatically creates tables and seeds templates on first startup).
+   - `CORS_ORIGINS`: Your deployed Vercel frontend URL (e.g., `https://your-app.vercel.app`).
 
-### Frontend (Vercel)
+### 3. Frontend (Vercel — Free Tier)
 1. Import the GitHub repository into Vercel and set the **Root Directory** to `frontend`.
 2. Add the environment variable `NEXT_PUBLIC_API_URL` pointing to your deployed Render backend URL (e.g., `https://typeform-clone-api.onrender.com`).
 3. Deploy — Vercel uses `frontend/vercel.json` automatically.
@@ -222,5 +228,5 @@ npm run build
 
 ## Known Limitations & Assumptions
 
-- **Authentication**: Per the assignment scope, workspace authentication is omitted so evaluators can immediately create, edit, and test forms, and public respondents can submit without logging in.
-- **SQLite Concurrency**: SQLite is ideal for single-node deployments and take-home evaluations; for high-concurrency multi-instance production workloads, `DATABASE_URL` can be switched to PostgreSQL with minimal changes.
+- **Database Support**: Local development uses SQLite (`typeform.db`) for zero-setup convenience; production deployments use Neon PostgreSQL via `DATABASE_URL` so data persists across free-tier Render restarts/redeploys.
+- **Render Free Tier Cold Starts**: Free Render services spin down after inactivity, so the first request after idle may take ~30–50 seconds.
