@@ -12,6 +12,7 @@ import {
   FolderKanban,
   LayoutTemplate,
   Link2,
+  Loader2,
   LogOut,
   MoreHorizontal,
   Pencil,
@@ -35,6 +36,7 @@ export default function DashboardPage() {
   const [forms, setForms] = useState<FormSummary[]>([]);
   const [templates, setTemplates] = useState<FormSummary[]>([]);
   const [currentUser, setCurrentUser] = useState<WorkspaceUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [activeSection, setActiveSection] = useState<"my-forms" | "templates">("my-forms");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -78,12 +80,14 @@ export default function DashboardPage() {
       setCurrentUser(meData);
       setForms(formsData);
       setTemplates(templatesData);
+      setAuthChecking(false);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         clearAuthToken();
         router.replace("/login");
         return;
       }
+      setAuthChecking(false);
       setError(err instanceof Error ? err.message : "Failed to load forms");
     } finally {
       setLoading(false);
@@ -249,6 +253,20 @@ export default function DashboardPage() {
       showToast(url, "info");
     }
   };
+
+  if (authChecking) {
+    return (
+      <div className="min-h-screen bg-[#f7f6f3] flex flex-col items-center justify-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-[#191919] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          F
+        </div>
+        <div className="flex items-center gap-2 text-sm font-medium text-zinc-500">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>Checking session...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f7f6f3]">

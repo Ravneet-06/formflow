@@ -119,7 +119,9 @@ The frontend communicates exclusively with the FastAPI REST API over JSON (`NEXT
 
 ## Local Setup & Running
 
-### 1. Backend (FastAPI + SQLite)
+> **Recommended Startup Order:** Always start the **FastAPI backend first**, verify `http://localhost:8000/health` returns `{"status":"ok"}`, and **then** start the **Next.js frontend**.
+
+### 1. Start the Backend First (FastAPI + SQLite)
 
 ```bash
 cd backend
@@ -132,13 +134,17 @@ python -m venv .venv
 
 pip install -r requirements.txt
 cp .env.example .env   # Optional: customize DATABASE_URL or CORS_ORIGINS
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-The backend runs at `http://localhost:8000`. Interactive Swagger API docs are available at `http://localhost:8000/docs`.
-On first startup, `AUTO_SEED=true` automatically initializes `typeform.db` and seeds 2 published sample forms with responses (only when the database is empty).
+> **Windows Note:** Using `--host 0.0.0.0` ensures Uvicorn accepts `localhost` connections reliably on Windows across both IPv4 (`127.0.0.1`) and IPv6 (`::1`) browser resolutions.
 
-### 2. Frontend (Next.js)
+Verify the backend is healthy before starting the frontend:
+- Open `http://localhost:8000/health` → should return `{"status":"ok"}`.
+- Interactive Swagger API docs are available at `http://localhost:8000/docs`.
+- On first startup, `AUTO_SEED=true` automatically initializes `typeform.db` and seeds 2 published sample templates with responses (only when no templates exist).
+
+### 2. Start the Frontend Second (Next.js)
 
 ```bash
 cd frontend

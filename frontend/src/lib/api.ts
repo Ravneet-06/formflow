@@ -10,7 +10,7 @@ import type {
   WorkspaceUser,
 } from "@/types/form";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 const AUTH_TOKEN_KEY = "formflow_auth_token";
 
 export interface AuthResponse {
