@@ -10,8 +10,8 @@ class Base(DeclarativeBase):
 
 
 def normalize_database_url(url: str) -> str:
-    """Normalize legacy postgres:// URLs to SQLAlchemy 2.0 compatible postgresql://."""
-    cleaned = url.strip()
+    """Normalize surrounding quotes and legacy postgres:// URLs for SQLAlchemy 2.0."""
+    cleaned = url.strip().strip('"').strip("'").strip()
     if cleaned.startswith("postgres://"):
         return "postgresql://" + cleaned[len("postgres://") :]
     return cleaned

@@ -292,7 +292,7 @@ def test_template_independence_and_privacy(env):
 
 def test_postgresql_url_normalization_and_engine_config():
     assert (
-        normalize_database_url("postgres://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require")
+        normalize_database_url('"postgres://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require"')
         == "postgresql://user:pass@ep-demo.aws.neon.tech/neondb?sslmode=require"
     )
     assert normalize_database_url("sqlite:///./typeform.db") == "sqlite:///./typeform.db"
