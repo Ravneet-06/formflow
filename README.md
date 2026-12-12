@@ -32,7 +32,7 @@ A full-stack, conversational form builder and analytics platform inspired by Typ
 | --- | --- |
 | **Frontend** | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Lucide Icons, `@dnd-kit` |
 | **Backend** | Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic v2, Uvicorn |
-| **Database** | SQLite (with `PRAGMA foreign_keys=ON` and `ON DELETE CASCADE`) |
+| **Database** | SQLite (local development, with `PRAGMA foreign_keys=ON` and `ON DELETE CASCADE`), Neon PostgreSQL (production) |
 | **Testing** | Pytest + FastAPI `TestClient` (backend), TypeScript + ESLint + Next.js build (frontend) |
 
 ---
@@ -56,7 +56,7 @@ typeform-clone/
 │   ├── tests/
 │   │   └── test_api.py          # Automated backend test suite
 │   ├── requirements.txt
-│   ├── render.yaml              # Render deployment blueprint with persistent disk
+│   ├── render.yaml              # Render free-tier deployment blueprint
 │   ├── Procfile                 # Process command for Railway/Render
 │   └── .env.example
 ├── frontend/
